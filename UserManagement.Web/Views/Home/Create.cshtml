@@ -1,0 +1,129 @@
+﻿@model UserManagement.Core.DTOs.CreateUserDto
+@{
+    ViewData["Title"] = "Create User";
+    var groups = ViewBag.Groups as List<UserManagement.Core.DTOs.GroupDto> ?? new List<UserManagement.Core.DTOs.GroupDto>();
+}
+
+@if (ViewBag.Error != null)
+{
+    <div class="alert alert-danger">
+        @ViewBag.Error
+    </div>
+}
+
+@foreach (var modelError in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+{
+    <div class="alert alert-danger">
+        @modelError.ErrorMessage
+    </div>
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h4 class="card-title mb-0"><i class="fas fa-user-plus me-2"></i>Create New User</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="createUserForm">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Username" class="form-label required">Username</label>
+                                <input asp-for="Username" class="form-control" placeholder="Enter username" required />
+                                <span asp-validation-for="Username" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label required">Email Address</label>
+                                <input asp-for="Email" type="email" class="form-control" placeholder="Enter email address" required />
+                                <span asp-validation-for="Email" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="FirstName" class="form-label">First Name</label>
+                                <input asp-for="FirstName" class="form-control" placeholder="Enter first name" />
+                                <span asp-validation-for="FirstName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="LastName" class="form-label">Last Name</label>
+                                <input asp-for="LastName" class="form-control" placeholder="Enter last name" />
+                                <span asp-validation-for="LastName" class="text-danger small"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">Group Membership</label>
+                        <div class="border rounded p-3 bg-light">
+                            @if (groups.Any())
+                            {
+                                <div class="row">
+                                    @foreach (var group in groups)
+                                    {
+                                        <div class="col-md-6 mb-2">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="groupIds" value="@group.Id" id="group-@group.Id" />
+                                                <label class="form-check-label" for="group-@group.Id">
+                                                    <span class="fw-medium">@group.Name</span>
+                                                    @if (!string.IsNullOrEmpty(group.Description))
+                                                    {
+                                                        <br />
+                                            
+                                                        <small class="text-muted">@group.Description</small>
+                                                    }
+                                                </label>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <p class="text-muted mb-0">No groups available. Please create groups first.</p>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index")" class="btn btn-secondary">
+                            <i class="fas fa-arrow-left me-1"></i>Back to Users
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save me-1"></i>Create User
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('createUserForm').addEventListener('submit', function(e) {
+            const username = document.querySelector('#Username').value.trim();
+            const email = document.querySelector('#Email').value.trim();
+
+            if (!username || !email) {
+                e.preventDefault();
+                alert('Please fill in all required fields.');
+                return false;
+            }
+        });
+    </script>
+}
+
+<style>
+    .required::after {
+        content: " *";
+        color: #dc3545;
+    }
+</style>

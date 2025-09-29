@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props.xml" />
+  </Folder>
+  <Project Path="UserManagement.API/UserManagement.API.csproj" />
+  <Project Path="UserManagement.Core/UserManagement.Core.csproj" />
+  <Project Path="UserManagement.Infrastructure/UserManagement.Infrastructure.csproj" />
+  <Project Path="UserManagement.Tests.Integration/UserManagement.Tests.Integration.csproj" />
+  <Project Path="UserManagement.Tests.Unit/UserManagement.Tests.Unit.csproj" />
+  <Project Path="UserManagement.Web/UserManagement.Web.csproj" />
+</Solution>

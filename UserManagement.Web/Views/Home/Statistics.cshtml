@@ -1,0 +1,185 @@
+﻿@{
+    ViewData["Title"] = "Statistics";
+    var userCount = ViewBag.UserCount ?? 0;
+    var groupCounts = ViewBag.GroupCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var totalGroupUsers = groupCounts.Values.Sum();
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="fas fa-chart-bar me-2"></i>System Statistics</h2>
+    <a href="@Url.Action("Index")" class="btn btn-outline-primary">
+        <i class="fas fa-arrow-left me-1"></i>Back to Users
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-4 mb-4">
+        <div class="card card-stat border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">TOTAL USERS</h6>
+                        <h2 class="text-primary mb-0">@userCount</h2>
+                        <small class="text-muted">Registered in system</small>
+                    </div>
+                    <div class="bg-primary rounded-circle p-3">
+                        <i class="fas fa-users fa-2x text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card card-stat border-0 shadow-sm" style="border-left-color: #198754 !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">GROUP MEMBERSHIPS</h6>
+                        <h2 class="text-success mb-0">@totalGroupUsers</h2>
+                        <small class="text-muted">Total group assignments</small>
+                    </div>
+                    <div class="bg-success rounded-circle p-3">
+                        <i class="fas fa-layer-group fa-2x text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-4">
+        <div class="card card-stat border-0 shadow-sm" style="border-left-color: #ffc107 !important;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title text-muted mb-2">ACTIVE GROUPS</h6>
+                        <h2 class="text-warning mb-0">@groupCounts.Count</h2>
+                        <small class="text-muted">Groups with members</small>
+                    </div>
+                    <div class="bg-warning rounded-circle p-3">
+                        <i class="fas fa-object-group fa-2x text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="fas fa-chart-pie me-2"></i>Users Distribution by Group</h5>
+            </div>
+            <div class="card-body">
+                @if (groupCounts.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Group Name</th>
+                                    <th>User Count</th>
+                                    <th>Percentage</th>
+                                    <th>Visual</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var group in groupCounts.OrderByDescending(g => g.Value))
+                                {
+                                    var percentage = totalGroupUsers > 0 ? (group.Value * 100.0 / totalGroupUsers) : 0;
+                                    <tr>
+                                        <td>
+                                            <strong>@group.Key</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary fs-6">@group.Value</span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted">@percentage.ToString("F1")%</span>
+                                        </td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar" role="progressbar"
+                                                     style="width: @percentage.ToString("F0")%; background-color: @GetProgressBarColor(percentage);"
+                                                     aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100">
+                                                    @if (percentage >= 10)
+                                                    {
+                                                        @percentage.ToString("F0")
+                                            
+                                                        <text>%</text>
+                                                    }
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-secondary">
+                                <tr>
+                                    <td><strong>Total</strong></td>
+                                    <td><strong>@totalGroupUsers</strong></td>
+                                    <td><strong>100%</strong></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No Group Data Available</h5>
+                        <p class="text-muted">User group assignments will appear here once users are added to groups.</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-light">
+                <h5 class="card-title mb-0"><i class="fas fa-rocket me-2"></i>Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3">
+                        <a href="@Url.Action("Create")" class="btn btn-outline-primary btn-lg w-100 py-3">
+                            <i class="fas fa-user-plus fa-2x mb-2"></i><br />
+                            Add New User
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="@Url.Action("Index")" class="btn btn-outline-success btn-lg w-100 py-3">
+                            <i class="fas fa-list fa-2x mb-2"></i><br />
+                            View All Users
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <button class="btn btn-outline-info btn-lg w-100 py-3" onclick="location.reload()">
+                            <i class="fas fa-sync-alt fa-2x mb-2"></i><br />
+                            Refresh Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetProgressBarColor(double percentage)
+    {
+        return percentage switch
+        {
+            >= 70 => "#198754",
+            >= 40 => "#0dcaf0",
+            >= 20 => "#ffc107",
+            _ => "#dc3545"
+        };
+    }
+}
